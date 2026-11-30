@@ -26,7 +26,7 @@ herramientas:
   zap:                   # DAST · riesgos: High, Medium, Low, Informational
     umbrales:
       High: 0
-      Medium: 3         # límite de tolerancia: alertas Medium de hoy
+      Medium: 1         # semana 3: ZAP bajó de 3 a 1 (solo queda 10202)
   # --- Se activan en las semanas siguientes con: bash scripts/semana.sh <número> ---
   hadolint:            # semana 2 · niveles: error, warning, info, style
     umbrales:
@@ -63,7 +63,7 @@ excepciones:
   - herramienta: endurecimiento
     id: END-02
     tipo: falso_positivo
-    justificacion: "GPG_KEY la define la imagen oficial python:3.9-slim-bookworm: es el identificador de la llave pública con la que se verifica la descarga de Python, no un secreto. END-02 la marca solo porque su nombre contiene KEY."
+    justificacion: "GPG_KEY la define la imagen oficial python:3.13-slim-trixie: es el identificador de la llave pública con la que se verifica la descarga de Python, no un secreto. END-02 la marca solo porque su nombre contiene KEY."
     responsable: "Anthony Zuniga"
     vence: 2026-12-31
 #  - herramienta: trivy-dependencias
