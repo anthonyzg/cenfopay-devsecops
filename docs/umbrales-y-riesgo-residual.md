@@ -30,6 +30,22 @@
 | schedule semanal | | |
 | workflow_dispatch | | |
 
+### Incidente INC-001 · Credenciales expuestas en el historial de Git
+
+| Campo | Detalle |
+|---|---|
+| Detectado | 2026-11-30 con Gitleaks sobre todo el historial (`bash scripts/escanear-local.sh secretos`): 6 hallazgos CRITICA. |
+| Qué se filtró | Contraseña de la base de datos (QA y aplicación), token de integración con el proveedor (QA y aplicación) y la `SECRET_KEY` de Flask. |
+| Dónde | `690e857`: `despliegue/credenciales-qa.env:2-3` · `1267d7d4`: `app/Dockerfile:22-23` y `app/cenfopay/config.py:10,13`. |
+| Desde cuándo | 2026-11-11, desde la creación del repositorio. El commit `8400f8c` borró `credenciales-qa.env`, pero el archivo sigue legible en `690e857`: borrar no es revocar. |
+| Impacto | Cualquiera con acceso al repositorio podía: (1) entrar a la base de datos y leer o cambiar cuentas y movimientos; (2) llamar a la API del proveedor haciéndose pasar por CenfoPay; (3) firmar cookies de sesión válidas con la `SECRET_KEY` y entrar como cualquier usuario, incluido el administrador. Además, en el Dockerfile la contraseña quedaba dentro de la imagen, visible con `docker inspect` o `docker history`. |
+| 1. Revocar | `bash scripts/revocar-accesos.sh`: la credencial temporal de la base de datos se canceló y desapareció de PostgreSQL, el gafete (AppRole) anterior dejó de servir y la versión 1 de la `SECRET_KEY` se destruyó en Vault. Evidencia: `reportes/evidencia-revocacion-20261130-175358.txt`. El token de QA se da por revocado; en un sistema real se desactiva en el panel del proveedor. |
+| 2. Rotar | `SECRET_KEY` nueva generada al azar en `.env` (nunca se sube a GitHub). Vault tomó el control de la contraseña de la base de datos y la rota sola cada 24 h; la rotación manual con `rotar-secreto.sh` mostró que la contraseña anterior es rechazada, la nueva funciona y la app responde HTTP 200 sin reiniciarse. Evidencia: `reportes/evidencia-rotacion-*.txt`. El pipeline usa contraseñas propias del environment `laboratorio` en GitHub. |
+| 3. Investigar | En un sistema real: revisar desde el 2026-11-11 los accesos a la base de datos (conexiones de `cenfopay_app` desde IP desconocidas), las llamadas a la API del proveedor con ese token y las sesiones abiertas como administrador. En el laboratorio no hay registros de producción que revisar, así que no hay evidencia de uso ni de no uso. |
+| 4. Limpiar | `config.py` ya no tiene contraseñas; `secretos.py` las lee de archivos en `/run/secrets` o de Vault. El contenedor recibe solo rutas (`DB_PASSWORD_FILE`, `SECRET_KEY_FILE`), nunca valores. Los registros tapan las contraseñas. Un hook pre-commit con Gitleaks bloquea commits con secretos. El historial no se reescribe: afectaría todas las copias del repositorio y no reemplaza la revocación, porque quien ya copió el secreto lo sigue teniendo. |
+| 5. Anotar | Esta ficha. Las 6 huellas se registran en `.gitleaksignore` con referencia a INC-001 solo después de rotar y revocar, para que Gitleaks deje de reportarlas sin ocultar el caso. |
+| Estado | Atendido (2026-12-03). Riesgo residual: los valores viejos siguen legibles en el historial, pero ya no sirven. |
+
 ## 4. Riesgos residuales (lo que queda abierto después de corregir)
 | # | Riesgo | Origen (hallazgo/huella) | Por qué no se corrige ahora | Control compensatorio | Dueño | Revisión |
 |---|--------|--------------------------|-----------------------------|-----------------------|-------|----------|
