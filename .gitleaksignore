@@ -1,0 +1,10 @@
+# Huellas de hallazgos de Gitleaks YA ATENDIDOS (semana 4 · CIB-665).
+# Incidente INC-001 · actualizado el 2026-12-03, DESPUÉS de rotar y revocar.
+# Evidencia: reportes/evidencia-revocacion-20261130-175358.txt
+# Regla del curso: una huella solo entra aquí después de cambiar y cancelar ese secreto.
+1267d7d4c14aa5f2685df0a46a9abb5adc36fe6a:app/Dockerfile:cenfopay-flask-secret-key:23
+1267d7d4c14aa5f2685df0a46a9abb5adc36fe6a:app/Dockerfile:cenfopay-password-variable-entorno:22
+1267d7d4c14aa5f2685df0a46a9abb5adc36fe6a:app/cenfopay/config.py:cenfopay-flask-secret-key:10
+1267d7d4c14aa5f2685df0a46a9abb5adc36fe6a:app/cenfopay/config.py:cenfopay-token-integracion:13
+690e85795bbbc666ec7121bbf665fa4e32581e38:despliegue/credenciales-qa.env:cenfopay-password-variable-entorno:3
+690e85795bbbc666ec7121bbf665fa4e32581e38:despliegue/credenciales-qa.env:cenfopay-token-integracion:2
